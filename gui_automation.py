@@ -46,23 +46,30 @@ def run_cdimport(filename="IMP_COMM.TXT"):
 
     # Step 3: Wait for main CDImport window
     try:
-        main_win = Desktop(backend="uia").window(title_re="U\\.S\\. Imports of Merchandise.*")
+        main_win = Desktop(backend="uia").window(title_re="Imports of Merchandise.*")
         main_win.wait("visible enabled ready", timeout=30)
         main_win.set_focus()
         print("CDImport main window detected.")
+        time.sleep(1)  # extra pause to let controls fully initialize
+
     except Exception as e:
         print(f"Error detecting CDImport main window: {e}")
         return
 
-    # Step 4: Select "CommodityDetail" menu item
+    # Step 4: Select "CommodityDetail" using keyboard
     try:
-        menu_bar = main_win.child_window(control_type="MenuBar")
-        commodity_detail = menu_bar.child_window(title="CommodityDetail", control_type="MenuItem")
-        commodity_detail.click_input()
-        print("CommodityDetail menu item selected.")
+        # ALT activates menu bar
+        send_keys("{ALT}")
+        time.sleep(0.3)
+
+        # File | CommoditySearch | CommodityDetail (right twice, then Enter)
+        send_keys("{RIGHT}{RIGHT}{ENTER}")
+        print("CommodityDetail menu item selected via keyboard.")
+        time.sleep(1)
 
     except Exception as e:
         print(f"Error selecting CommodityDetail: {e}")
         return
+
 
     print("CDImport initial automation completed successfully.")
